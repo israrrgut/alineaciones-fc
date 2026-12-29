@@ -139,10 +139,20 @@ function autoBalance(){
  for(let t=0;t<2;t++){
    let pool=teams[t].filter(p=>p.id!==keeperIds[t]);
    const counts=formationCounts[format];
-   for(const line of ['Defensas','Medios','Delanteros']){
+   // Reserva primero una plaza de delantero. Así nunca desaparece esa línea
+   // cuando hay menos titulares que el máximo de la modalidad (por ejemplo,
+   // al jugar F8 con 7 por equipo) o cuando no hay delanteros naturales.
+   // El rol asignado prevalece sobre la posición natural del jugador.
+   for(const line of ['Delanteros','Defensas','Medios']){
      for(let n=0;n<counts[line] && pool.length;n++){
        let ix=pool.findIndex(p=>naturalLine(p)===line);
-       if(ix<0)ix=pool.reduce((best,p,i)=>p.quality>pool[best].quality?i:best,0);
+       if(ix<0){
+         // Si no hay jugador natural para esa línea, adapta desde otra posición.
+         // Para delantero se prioriza un jugador de banda/medio; después, el de
+         // mayor calidad disponible para no dejar vacía la posición.
+         if(line==='Delanteros') ix=pool.findIndex(p=>['Medio','Banda'].includes(p.position));
+         if(ix<0) ix=pool.reduce((best,p,i)=>p.quality>pool[best].quality?i:best,0);
+       }
        const pick=pool.splice(ix,1)[0];matchRoles[pick.id]=line;
      }
    }
