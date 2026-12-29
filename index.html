@@ -28,7 +28,14 @@ label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
 .team h3{margin:0 0 8px}.slot{padding:7px 9px;border:1px solid #d5e0e8;border-radius:8px;margin:4px;background:white;cursor:grab;font-size:13px}
 .pitch{background:repeating-linear-gradient(0deg,#176c43 0,#176c43 48px,#1c7849 48px,#1c7849 96px);border:3px solid #fff;outline:1px solid #176c43;border-radius:12px;padding:9px;color:white;min-height:310px;display:flex;flex-direction:column;justify-content:space-around;gap:7px}
 .pitch-line{border-top:1px solid #ffffff70;padding-top:5px;text-align:center}.pitch-line strong{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#e3f5e9;margin-bottom:4px}.pitch-players{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;min-height:36px}.pitch .slot{max-width:100%;margin:2px}.pitch .slot{font-weight:650;font-size:13px;min-width:76px;padding:10px 12px}.white-team .slot{background:#fff;color:#111;border-color:#aab5bf}.blue-team .slot{background:#1760c5;color:#fff;border-color:#8bb7ff}.slot.keeper-red{background:#d62828!important;color:#fff!important;border-color:#ffaaaa!important}.slot.keeper-yellow{background:#ffd43b!important;color:#171717!important;border-color:#fff0a6!important}.pitch-line.drop-target{background:#ffffff20;border-radius:8px}.reserves{margin-top:9px;padding:9px;border:1px dashed #9bb0a2;border-radius:9px;background:#ffffffd9;color:#172b3a}.blue-team .reserves{background:#0d347f;color:#fff;border-color:#a9c8ff}.reserves h4{margin:0 0 5px;font-size:12px}.reserve-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.manual-hint{font-size:12px;color:#d9f0e2}.pitch-empty{font-size:11px;color:#d9f0e2;padding:6px}
-.pitch{display:block;position:relative;padding:10px;min-height:0}.field-area{position:relative;background:repeating-linear-gradient(0deg,#176c43 0,#176c43 43px,#1c7849 43px,#1c7849 86px);border:2px solid #ffffffd9;border-radius:8px;padding:8px 7px;overflow:hidden}.field-area:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #ffffff70;pointer-events:none}.field-area:after{content:"";position:absolute;width:62px;height:62px;border:1px solid #ffffff70;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}.pitch-line{position:relative;z-index:1;min-height:52px}.reserve-zone{position:relative;z-index:1;margin-top:8px;padding:8px;border:1px dashed #ffffffb8;border-radius:8px;background:#0e5738;color:#fff;min-height:48px}.reserve-zone h4{margin:0 0 5px;text-align:center;font-size:11px;letter-spacing:.08em}.reserve-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:28px}.reserve-empty{font-size:11px;color:#e4f4e9;padding:5px}.team .slot{font-weight:700;font-size:13px;min-width:76px;padding:9px 10px;text-align:center;text-shadow:none}.slot.selected{outline:3px solid #f0a52b;outline-offset:1px}
+.pitch{display:block;position:relative;padding:10px;min-height:0}.field-area{position:relative;background:repeating-linear-gradient(0deg,#176c43 0,#176c43 43px,#1c7849 43px,#1c7849 86px);border:2px solid #ffffffd9;border-radius:8px;padding:8px 7px;overflow:hidden}.field-area:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #ffffff70;pointer-events:none}.field-area:after{content:"";position:absolute;width:62px;height:62px;border:1px solid #ffffff70;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}.pitch-line{position:relative;z-index:1;min-height:52px}.reserve-zone{position:relative;z-index:1;margin-top:8px;padding:8px;border:1px dashed #ffffffb8;border-radius:8px;background:#0e5738;color:#fff;min-height:48px}.reserve-zone h4{margin:0 0 5px;text-align:center;font-size:11px;letter-spacing:.08em}.reserve-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:28px}.reserve-empty{font-size:11px;color:#e4f4e9;padding:5px}.team .slot{font-weight:700;font-size:13px;min-width:76px;padding:9px 10px;text-align:center;text-shadow:none} .slot.selected{outline:3px solid #f0a52b;outline-offset:1px}
+.player-token.selected{outline:3px solid #f0a52b;outline-offset:1px;border-radius:8px}.player-token{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:66px;padding:3px 4px;cursor:grab;user-select:none}
+.jersey{width:39px;height:39px;display:block;filter:drop-shadow(0 2px 2px #0005)}
+.jersey svg{width:100%;height:100%;display:block}
+.player-name{max-width:92px;color:#fff!important;font-size:11px;font-weight:750;line-height:1.15;text-align:center;text-shadow:0 1px 3px #001b10,0 0 3px #001b10;overflow-wrap:anywhere}
+.pitch-players{gap:7px;min-height:62px}
+.reserve-zone .player-name{color:#fff!important}
+
 .slot button{float:right;padding:2px 6px;background:#edf2f6}
 .notice{background:#fff8df;border:1px solid #f0dda0;padding:11px;border-radius:10px;margin:12px 0}
 dialog{border:0;border-radius:14px;width:min(94vw,480px);padding:18px;box-shadow:0 15px 50px #0003}dialog::backdrop{background:#0007}
@@ -122,7 +129,11 @@ function autoBalance(){
    if(!choices.length)break;
    choices.sort((a,b)=>{
      const qa=teams[a].reduce((n,x)=>n+x.quality,0), qb=teams[b].reduce((n,x)=>n+x.quality,0);
-     return qa-qb || teams[a].length-teams[b].length || a-b;
+     // Primero evita concentrar jugadores de la misma posición natural;
+     // después equilibra la calidad total.
+     const pa=teams[a].filter(x=>x.position===p.position).length;
+     const pb=teams[b].filter(x=>x.position===p.position).length;
+     return pa-pb || qa-qb || teams[a].length-teams[b].length || a-b;
    });
    const t=choices[0];teams[t].push(p);used.add(p.id);
  }
@@ -158,6 +169,20 @@ function autoBalance(){
    }
    // Si hay menos jugadores que el máximo de la modalidad, no se inventan plazas.
    pool.forEach(p=>matchRoles[p.id]=naturalLine(p));
+ }
+ // Orden inicial por líneas y por perfil táctico. Después de generar,
+ // las acciones manuales conservan el orden del array y no reordenan alfabéticamente.
+ for(let t=0;t<2;t++){
+   const ordered=[];
+   ordered.push(...teams[t].filter(p=>lineFor(p)==='Portero'));
+   const defenders=teams[t].filter(p=>lineFor(p)==='Defensas');
+   const laterals=defenders.filter(p=>p.position==='Lateral'), centrals=defenders.filter(p=>p.position==='Central');
+   ordered.push(laterals.shift(),centrals.shift(),laterals.shift(),...laterals,...centrals,...defenders.filter(p=>p.position!=='Lateral'&&p.position!=='Central'));
+   const midfield=teams[t].filter(p=>lineFor(p)==='Medios');
+   const wings=midfield.filter(p=>p.position==='Banda'), mids=midfield.filter(p=>p.position==='Medio');
+   ordered.push(wings.shift(),mids.shift(),wings.shift(),...wings,...mids,...midfield.filter(p=>p.position!=='Banda'&&p.position!=='Medio'));
+   ordered.push(...teams[t].filter(p=>lineFor(p)==='Delanteros'));
+   teams[t]=ordered.filter(Boolean);
  }
  renderTeams();
 }
@@ -196,18 +221,29 @@ function renderTeams(){
  $('teamsArea').innerHTML=`<div class="card"><h2>${esc($('matchName').value||'Equipos')}</h2><p class="muted">Formación: Fútbol ${format}. Ambos equipos tienen el mismo número de titulares. Toca un jugador y después una línea para cambiarlo de posición, o arrástralo. Cada equipo tiene sus propias reservas.</p><div class="teams">${teams.map((team,i)=>{
    const isWhite=i===0, shirtBg=isWhite?'#ffffff':'#1760c5', shirtFg=isWhite?'#111111':'#ffffff', shirtBorder=isWhite?'#8b98a5':'#8bb7ff';
    const teamName=isWhite?'BLANCO':'AZUL';
-   const fieldRows=lineOrder.map(line=>{const group=team.filter(p=>lineFor(p)===line).sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base'}));return `<div class="pitch-line" ondragover="event.preventDefault();this.classList.add('drop-target')" ondragleave="this.classList.remove('drop-target')" ondrop="dropToLine(event,${i},'${line}')" onclick="lineClicked(${i},'${line}')"><strong>${line}</strong><div class="pitch-players">${group.length?group.map(p=>{const keeper=line==='Portero';const bg=keeper?(isWhite?'#d62828':'#ffd43b'):shirtBg;const fg=keeper?(isWhite?'#ffffff':'#171717'):shirtFg;const border=keeper?(isWhite?'#ffaaaa':'#fff0a6'):shirtBorder;return `<div class="slot ${chosen?.id===p.id?'selected':''}" style="background:${bg}!important;color:${fg}!important;border-color:${border}!important" draggable="true" ondragstart="dragPlayer(event,${p.id})" ondragover="event.preventDefault()" ondrop="dropOnPlayer(event,${p.id})" onclick="event.stopPropagation();choosePlayer(${p.id})">${esc(p.name)}</div>`}).join(''):'<span class="pitch-empty">—</span>'}</div></div>`}).join('');
-   const reserveRows=teamReserves[i].length?teamReserves[i].map(p=>`<div class="slot" style="background:${shirtBg}!important;color:${shirtFg}!important;border-color:${shirtBorder}!important" draggable="true" ondragstart="dragReserve(event,${p.id})" onclick="promoteReserve(${i},${p.id})">${esc(p.name)}</div>`).join(''):'<span class="reserve-empty">Sin reservas</span>';
+   const fieldRows=lineOrder.map(line=>{const group=team.filter(p=>lineFor(p)===line);return `<div class="pitch-line" ondragover="event.preventDefault();this.classList.add('drop-target')" ondragleave="this.classList.remove('drop-target')" ondrop="dropToLine(event,${i},'${line}')" onclick="lineClicked(${i},'${line}')"><strong>${line}</strong><div class="pitch-players">${group.length?group.map(p=>{const keeper=line==='Portero';const bg=keeper?(isWhite?'#d62828':'#ffd43b'):shirtBg;const fg=keeper?(isWhite?'#ffffff':'#171717'):shirtFg;const border=keeper?(isWhite?'#ffaaaa':'#fff0a6'):shirtBorder;return `<div class="player-token ${chosen?.id===p.id?'selected':''}" draggable="true" ondragstart="dragPlayer(event,${p.id})" ondragover="event.preventDefault()" ondrop="dropOnPlayer(event,${p.id})" onclick="event.stopPropagation();choosePlayer(${p.id})" title="${esc(p.name)} · toca otro jugador para intercambiar"><span class="jersey"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 8 8 14 2 29l11 6 5-9v30h28V26l5 9 11-6-6-15-12-6c-2 6-6 9-12 9s-10-3-12-9Z" fill="${bg}" stroke="${border}" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 9c1 5 4 8 8 8s7-3 8-8" fill="none" stroke="${border}" stroke-width="2"/></svg></span><span class="player-name">${esc(p.name)}</span></div>`}).join(''):'<span class="pitch-empty">—</span>'}</div></div>`}).join('');
+   const reserveRows=teamReserves[i].length?teamReserves[i].map(p=>`<div class="player-token" draggable="true" ondragstart="dragReserve(event,${p.id})" onclick="promoteReserve(${i},${p.id})"><span class="jersey"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 8 8 14 2 29l11 6 5-9v30h28V26l5 9 11-6-6-15-12-6c-2 6-6 9-12 9s-10-3-12-9Z" fill="${shirtBg}" stroke="${shirtBorder}" stroke-width="2.5" stroke-linejoin="round"/></svg></span><span class="player-name">${esc(p.name)}</span></div>`).join(''):'<span class="reserve-empty">Sin reservas</span>';
    return `<div class="team ${isWhite?'white-team':'blue-team'}"><h3>EQUIPO ${teamName}</h3><div class="pitch" ondragover="event.preventDefault()" ondrop="dropPlayer(event,${i})"><div class="field-area">${fieldRows}</div><div class="reserve-zone"><h4>RESERVAS</h4><div class="reserve-slots">${reserveRows}</div></div></div></div>`;
  }).join('')}</div><div class="toolbar"><button class="secondary" onclick="autoBalance()">Reequilibrar</button><button class="primary" onclick="saveMatch()">Guardar partido</button></div></div>`;
 }
-function choosePlayer(id){let p=teams.flat().find(x=>x.id===id);if(!p)return;if(!chosen){chosen=p;renderTeams();return}if(chosen.id===id){chosen=null;renderTeams();return}let a=teams.findIndex(t=>t.some(x=>x.id===chosen.id)),b=teams.findIndex(t=>t.some(x=>x.id===id));if(a!==b){let ia=teams[a].findIndex(x=>x.id===chosen.id),ib=teams[b].findIndex(x=>x.id===id);[teams[a][ia],teams[b][ib]]=[teams[b][ib],teams[a][ia]];let roleA=matchRoles[chosen.id],roleB=matchRoles[id];matchRoles[chosen.id]=roleB;matchRoles[id]=roleA;if(keeperIds[a]===chosen.id)keeperIds[a]=id;else if(keeperIds[b]===id)keeperIds[b]=chosen.id;}chosen=null;renderTeams()}
+function swapPlayers(sourceId,targetId){
+ if(!sourceId||!targetId||sourceId===targetId)return;
+ const a=teams.findIndex(x=>x.some(p=>p.id===sourceId)),b=teams.findIndex(x=>x.some(p=>p.id===targetId));
+ if(a<0||b<0)return;
+ const ia=teams[a].findIndex(p=>p.id===sourceId),ib=teams[b].findIndex(p=>p.id===targetId);
+ // Intercambia las posiciones exactas dentro de los arrays, también dentro del mismo equipo.
+ [teams[a][ia],teams[b][ib]]=[teams[b][ib],teams[a][ia]];
+ [matchRoles[sourceId],matchRoles[targetId]]=[matchRoles[targetId],matchRoles[sourceId]];
+ if(keeperIds[a]===sourceId)keeperIds[a]=targetId;else if(keeperIds[b]===targetId)keeperIds[b]=sourceId;
+ chosen=null;renderTeams();
+}
+function choosePlayer(id){let p=teams.flat().find(x=>x.id===id);if(!p)return;if(!chosen){chosen=p;renderTeams();return}if(chosen.id===id){chosen=null;renderTeams();return}swapPlayers(chosen.id,id)}
 function lineClicked(teamIndex,line){if(chosen){movePlayerToLine(chosen.id,teamIndex,line)}}
 function dragPlayer(e,id){e.dataTransfer.setData('text/plain',id);e.dataTransfer.setData('source','field')}
 function dragReserve(e,id){e.dataTransfer.setData('text/plain',id);e.dataTransfer.setData('source','reserve')}
 function dropToLine(e,t,line){e.preventDefault();e.stopPropagation();e.currentTarget.classList.remove('drop-target');let id=Number(e.dataTransfer.getData('text/plain'));if(id)movePlayerToLine(id,t,line)}
 function dropPlayer(e,t){e.preventDefault();let id=Number(e.dataTransfer.getData('text/plain'));if(id)movePlayerToLine(id,t,lineFor(teams.flat().find(p=>p.id===id)||teamReserves.flat().find(p=>p.id===id)||{position:'Medio'}))}
-function dropOnPlayer(e,targetId){e.preventDefault();e.stopPropagation();let sourceId=Number(e.dataTransfer.getData('text/plain'));if(!sourceId||sourceId===targetId)return;let a=teams.findIndex(x=>x.some(p=>p.id===sourceId)),b=teams.findIndex(x=>x.some(p=>p.id===targetId));if(a<0||b<0||a===b)return;let ia=teams[a].findIndex(p=>p.id===sourceId),ib=teams[b].findIndex(p=>p.id===targetId);[teams[a][ia],teams[b][ib]]=[teams[b][ib],teams[a][ia]];[matchRoles[sourceId],matchRoles[targetId]]=[matchRoles[targetId],matchRoles[sourceId]];if(keeperIds[a]===sourceId)keeperIds[a]=targetId;else if(keeperIds[b]===targetId)keeperIds[b]=sourceId;chosen=null;renderTeams()}
+function dropOnPlayer(e,targetId){e.preventDefault();e.stopPropagation();let sourceId=Number(e.dataTransfer.getData('text/plain'));swapPlayers(sourceId,targetId)}
 function promoteReserve(t,id){let p=teamReserves[t].find(x=>x.id===id);if(!p)return;teamReserves[t]=teamReserves[t].filter(x=>x.id!==id);const cap=Number($('formation').value);if(teams[t].length>=cap){const out=teams[t].filter(x=>x.id!==keeperIds[t]).sort((a,b)=>a.quality-b.quality)[0];if(out){teams[t]=teams[t].filter(x=>x.id!==out.id);teamReserves[t].push(out)}}teams[t].push(p);matchRoles[id]=naturalLine(p);renderTeams()}
 function saveMatch(){let record={name:$('matchName').value||'Partido sin nombre',date:new Date().toLocaleString('es-ES'),formation:Number($('formation').value),teams:teams.map((t,i)=>({starters:t.map(p=>({name:p.name,position:lineFor(p)})),reserves:teamReserves[i].map(p=>p.name)}))};matchHistory.push(record);localStorage.setItem('afc_history',JSON.stringify(matchHistory));alert('Partido guardado en este dispositivo. La sincronización de partidos se incorporará en la siguiente actualización.');}
 $('export').onclick=()=>{let blob=new Blob([JSON.stringify({players},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='alineaciones-fc-plantilla.json';a.click();URL.revokeObjectURL(a.href)};
