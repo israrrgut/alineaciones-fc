@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102a43"><title>Alineaciones FC</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--navy:#102a43;--green:#16784b;--bg:#f2f5f7;--line:#d9e1e8;--muted:#607080}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:#172b3a}
+header{background:var(--navy);color:white;padding:18px 16px 14px;position:sticky;top:0;z-index:5}
+h1{font-size:22px;margin:0}header p{margin:3px 0 0;color:#d4e2ed;font-size:13px}
+nav{display:flex;gap:8px;padding:12px;overflow:auto;background:white;border-bottom:1px solid var(--line)}
+button,.tab{border:0;border-radius:10px;padding:10px 13px;font:inherit;cursor:pointer}
+nav button{background:#edf2f6;color:#27445a;white-space:nowrap}nav button.active{background:var(--navy);color:white}
+main{max-width:980px;margin:auto;padding:14px}
+.panel{display:none}.panel.active{display:block}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.primary{background:var(--green);color:white}.secondary{background:#e5edf3;color:#19384e}.danger{background:#fce8e8;color:#9e2525}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd6df;border-radius:9px;font:inherit;background:white}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+.card{background:white;border:1px solid var(--line);border-radius:13px;padding:13px;margin:9px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.player{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.player small{display:block;color:var(--muted)}.rating{font-weight:750;background:#e8f4ed;color:#17633f;border-radius:8px;padding:5px 8px}
+.actions{display:flex;gap:6px}.actions button{padding:7px 9px}
+.muted{color:var(--muted);font-size:13px}.count{font-variant-numeric:tabular-nums}
+.pitch{background:linear-gradient(90deg,#176c43,#20834f);border:4px solid white;outline:1px solid #176c43;border-radius:14px;padding:14px;color:white;min-height:180px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.team{background:#f8fbfd;color:#183448;border-radius:10px;padding:10px;min-height:160px}
+.team h3{margin:0 0 8px}.slot{padding:7px 9px;border:1px solid #d5e0e8;border-radius:8px;margin:4px;background:white;cursor:grab;font-size:13px}
+.pitch{background:repeating-linear-gradient(0deg,#176c43 0,#176c43 48px,#1c7849 48px,#1c7849 96px);border:3px solid #fff;outline:1px solid #176c43;border-radius:12px;padding:9px;color:white;min-height:310px;display:flex;flex-direction:column;justify-content:space-around;gap:7px}
+.pitch-line{border-top:1px solid #ffffff70;padding-top:5px;text-align:center}.pitch-line strong{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#e3f5e9;margin-bottom:4px}.pitch-players{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;min-height:36px}.pitch .slot{max-width:100%;margin:2px}.pitch .slot{font-weight:650;font-size:13px;min-width:76px;padding:10px 12px}.pitch-empty{font-size:11px;color:#d9f0e2;padding:6px}
+.slot.selected{border:2px solid #f0a52b;background:#fff8e9}
+.slot button{float:right;padding:2px 6px;background:#edf2f6}
+.notice{background:#fff8df;border:1px solid #f0dda0;padding:11px;border-radius:10px;margin:12px 0}
+dialog{border:0;border-radius:14px;width:min(94vw,480px);padding:18px;box-shadow:0 15px 50px #0003}dialog::backdrop{background:#0007}
+@media(max-width:600px){main{padding:10px}.teams{grid-template-columns:1fr}.toolbar button{flex:1}}
+</style></head><body>
+<header><h1>⚽ Alineaciones FC</h1><p>Tu plantilla, tus equipos y el historial de partidos</p></header>
+<nav><button class="active" data-tab="plantilla">Plantilla</button><button data-tab="partido">Crear equipos</button><button data-tab="datos">Datos y sincronización</button></nav>
+<main>
+<section id="plantilla" class="panel active">
+ <div class="toolbar"><button class="primary" id="add">＋ Añadir jugador</button><button class="secondary" id="export">Exportar plantilla</button><label style="margin:0;display:flex;align-items:center"><input id="import" type="file" accept=".json" style="max-width:190px;padding:6px"></label></div>
+ <div class="grid"><div><label>Buscar jugador</label><input id="search" placeholder="Escribe un nombre..."></div><div><label>Filtrar por posición</label><select id="filter"><option value="">Todas las posiciones</option><option>Portero</option><option>Central</option><option>Lateral</option><option>Medio</option><option>Banda</option><option>Delantero</option></select></div></div>
+ <p class="muted"><span id="total" class="count"></span> jugadores en la plantilla</p><div id="roster"></div>
+</section>
+<section id="partido" class="panel">
+ <div class="card"><h2 style="margin-top:0">Preparar partido</h2><label>Nombre o fecha del partido</label><input id="matchName" placeholder="Ej. Partido del sábado"><label>Selecciona los jugadores disponibles</label><input id="playerSearch" placeholder="Buscar en la plantilla..."><label>Filtrar por posición</label><select id="playerPositionFilter"><option value="">Todas las posiciones</option><option>Portero</option><option>Central</option><option>Lateral</option><option>Medio</option><option>Banda</option><option>Delantero</option></select><div class="toolbar"><button class="secondary" id="selectAll">Seleccionar visibles</button><button class="secondary" id="clearAll">Quitar selección</button></div><div id="available" class="grid"></div><p class="muted"><span id="selectedCount">0</span> seleccionados</p><button class="primary" id="generate">Generar dos equipos equilibrados</button></div>
+ <div id="teamsArea"></div>
+</section>
+<section id="datos" class="panel">
+ <div class="card"><h2 style="margin-top:0">Sincronización en la nube</h2>
+ <p id="cloudStatus" class="notice">Conecta con tu cuenta para sincronizar la plantilla entre el PC y el iPhone.</p>
+ <div id="authBox"><label>Correo electrónico</label><input id="authEmail" type="email" autocomplete="email" placeholder="Tu correo"><label>Contraseña</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Tu contraseña"><div class="toolbar"><button class="primary" id="loginBtn">Iniciar sesión</button><button class="secondary" id="signupBtn">Crear cuenta</button></div></div>
+ <div id="signedBox" hidden><p>Sesión iniciada: <b id="userEmail"></b></p><button class="secondary" id="syncBtn">Sincronizar ahora</button> <button class="danger" id="logoutBtn">Cerrar sesión</button></div>
+ <p class="muted">La plantilla se sincroniza con Supabase cuando inicias sesión. Usa siempre la misma cuenta en ambos dispositivos.</p>
+ <hr><h3>Copia de seguridad</h3><p>También puedes exportar la plantilla desde la pestaña Plantilla.</p><button class="danger" id="reset">Restaurar plantilla inicial</button></div>
+</section>
+</main>
+<dialog id="editor"><form method="dialog" id="editForm"><h2 id="formTitle">Jugador</h2><input type="hidden" id="editId"><label>Nombre</label><input id="name" required><label>Posición</label><select id="position"><option>Portero</option><option>Central</option><option>Lateral</option><option>Medio</option><option>Banda</option><option>Delantero</option></select><label>Calidad (1–10)</label><input id="quality" type="number" min="1" max="10" required><label>Procedencia</label><input id="origin" placeholder="Quién lo ha traído al grupo"><label>Indicaciones para las alineaciones</label><textarea id="instructions" rows="2" placeholder="Ej. debe jugar con..., preferiblemente de delantero..."></textarea><div class="toolbar"><button class="secondary" value="cancel">Cancelar</button><button class="primary" id="save" value="save">Guardar</button></div></form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://mhawuduqjjmgxbmsmqun.supabase.co";
+const SUPABASE_KEY="sb_publishable_2M9rcCyMfhMUEDCLS48YbA_btAaJh59";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null;
+const initial = [["Israel", "Central", 5, ""], ["Juan", "Medio", 8, ""], ["Adrian R", "Portero", 7, ""], ["Markinho", "Central", 6, ""], ["Daniel", "Central", 7, ""], ["Javi", "Lateral", 4, ""], ["Humber", "Banda", 7, ""], ["Oscar", "Delantero", 6, ""], ["Pedro", "Medio", 8, ""], ["Gerardo", "Medio", 8, ""], ["Bebeto", "Medio", 4, ""], ["Ruben", "Lateral", 4, ""], ["Darwin", "Lateral", 5, ""], ["Abel", "Lateral", 6, ""], ["Alejandro", "Lateral", 5, ""], ["Jose", "Lateral", 4, ""], ["Adrian B", "Central", 6, ""], ["Dario", "Banda", 7, ""], ["Raul", "Delantero", 6, ""], ["Aaron", "Medio", 6, ""], ["Camilo", "Medio", 6, ""], ["Adrian G", "Banda", 5, ""], ["Fede", "Banda", 5, ""], ["Rafa", "Medio", 8, ""], ["Alexey", "Delantero", 5, ""], ["Juan Fran", "Banda", 6, ""], ["Guille", "Central", 7, ""], ["Quico", "Medio", 8, ""], ["Houri", "Banda", 7, ""], ["Abde", "Banda", 7, "Houri"], ["Matheus", "Banda", 6, ""], ["Alex", "Medio", 8, ""], ["Alejo", "Medio", 6, ""], ["Jose C", "Medio", 8, ""], ["Maicol", "Medio", 7, "Maicol"], ["Sergio", "Lateral", 6, "Maicol"], ["Mario", "Medio", 4, "Maicol"], ["Angelo", "Lateral", 6, "Maicol"], ["Ivars", "Central", 7, "Maicol"], ["Lucas", "Medio", 8, "Maicol"], ["Victor", "Delantero", 7, "Maicol"]];
+let players=JSON.parse(localStorage.getItem('afc_players')||'null')||initial.map((p,i)=>({id:i+1,name:p[0],position:p[1],quality:p[2],origin:p[3],instructions:''}));
+let selected=new Set(), teams=[[],[]], chosen=null, matchHistory=[];
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem('afc_players',JSON.stringify(players)); if(currentUser) syncPlayersToCloud().catch(e=>setCloudStatus('Error al sincronizar: '+e.message));}
+function setCloudStatus(msg){const el=$('cloudStatus');if(el)el.textContent=msg;}
+async function syncPlayersToCloud(){if(!currentUser)return;const rows=players.map(p=>({user_id:currentUser.id,local_id:String(p.id),name:p.name,position:p.position,quality:p.quality,origin:p.origin||'',instructions:p.instructions||''}));if(rows.length){const {error}=await sb.from('players').upsert(rows,{onConflict:'user_id,local_id'});if(error)throw error;}setCloudStatus('Sincronizado correctamente. Tus jugadores están guardados en la nube.');}
+async function loadCloudPlayers(){const {data,error}=await sb.from('players').select('*').order('name');if(error)throw error;if(data.length){players=data.map(r=>({id:Number(r.local_id)||r.id,name:r.name,position:r.position,quality:r.quality,origin:r.origin||'',instructions:r.instructions||''}));persistLocalOnly();}else{await syncPlayersToCloud();}renderAll();}
+function persistLocalOnly(){localStorage.setItem('afc_players',JSON.stringify(players));}
+async function connectSession(){const {data:{session}}=await sb.auth.getSession();if(session){currentUser=session.user;await showSignedIn();await loadCloudPlayers();}else{currentUser=null;showSignedOut();}}
+async function showSignedIn(){ $('authBox').hidden=true;$('signedBox').hidden=false;$('userEmail').textContent=currentUser.email||'Cuenta conectada';setCloudStatus('Sesión iniciada. Preparando sincronización...');}
+function showSignedOut(){ $('authBox').hidden=false;$('signedBox').hidden=true;setCloudStatus('No has iniciado sesión. Inicia sesión con la misma cuenta en PC y móvil.');}
+$('loginBtn').onclick=async()=>{const {data,error}=await sb.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPassword').value});if(error){setCloudStatus('No se pudo iniciar sesión: '+error.message);return;}currentUser=data.user;await showSignedIn();try{await loadCloudPlayers();}catch(e){setCloudStatus('Error cargando la nube: '+e.message);}};
+$('signupBtn').onclick=async()=>{const {data,error}=await sb.auth.signUp({email:$('authEmail').value.trim(),password:$('authPassword').value});if(error){setCloudStatus('No se pudo crear la cuenta: '+error.message);return;}if(data.session){currentUser=data.user;await showSignedIn();try{await loadCloudPlayers();}catch(e){setCloudStatus(e.message);}}else setCloudStatus('Cuenta creada. Revisa tu correo para confirmar el registro y después inicia sesión.');};
+$('logoutBtn').onclick=async()=>{await sb.auth.signOut();currentUser=null;showSignedOut();};
+$('syncBtn').onclick=async()=>{try{await syncPlayersToCloud();}catch(e){setCloudStatus('Error al sincronizar: '+e.message);}};
+sb.auth.onAuthStateChange((_event,session)=>{if(!session){currentUser=null;showSignedOut();}});
+connectSession().catch(e=>setCloudStatus('Error de conexión: '+e.message));
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderRoster(){let q=$('search').value.toLowerCase(),f=$('filter').value;let list=players.filter(p=>(p.name.toLowerCase().includes(q)||p.origin.toLowerCase().includes(q))&&(!f||p.position===f)).sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base'}));$('total').textContent=players.length;$('roster').innerHTML=list.map(p=>`<div class="card player"><div><b>${esc(p.name)}</b><small>${esc(p.position)} · Calidad ${p.quality}${p.origin?' · Procedencia: '+esc(p.origin):''}${p.instructions?' · Indicaciones: '+esc(p.instructions):''}</small></div><div class="actions"><span class="rating">${p.quality}/10</span><button class="secondary" onclick="editPlayer(${p.id})">Editar</button><button class="danger" onclick="deletePlayer(${p.id})">×</button></div></div>`).join('')||'<p class="muted">No hay jugadores que coincidan.</p>'}
+function openEditor(p){$('editId').value=p?.id||'';$('name').value=p?.name||'';$('position').value=p?.position||'Medio';$('quality').value=p?.quality||6;$('origin').value=p?.origin||'';$('instructions').value=p?.instructions||'';$('formTitle').textContent=p?'Editar jugador':'Añadir jugador';$('editor').showModal();}
+function editPlayer(id){openEditor(players.find(p=>p.id===id))}
+async function deletePlayer(id){let p=players.find(x=>x.id===id);if(confirm('¿Eliminar a '+p.name+' de la plantilla?')){players=players.filter(x=>x.id!==id);selected.delete(id);persistLocalOnly();if(currentUser){const {error}=await sb.from('players').delete().eq('user_id',currentUser.id).eq('local_id',String(id));if(error)setCloudStatus('Eliminado localmente, pero hubo un error en la nube: '+error.message);else setCloudStatus('Jugador eliminado y sincronizado.');}renderAll()}}
+$('add').onclick=()=>openEditor();$('editForm').onsubmit=e=>{if(e.submitter?.value!=='save')return;e.preventDefault();let id=Number($('editId').value),p={id:id||Date.now(),name:$('name').value.trim(),position:$('position').value,quality:Math.max(1,Math.min(10,Number($('quality').value))),origin:$('origin').value.trim(),instructions:$('instructions').value.trim()};if(!p.name)return;if(id)players=players.map(x=>x.id===id?p:x);else players.push(p);persist();$('editor').close();renderAll()};
+$('search').oninput=renderRoster;$('filter').onchange=renderRoster;
+function visibleAvailable(){let q=$('playerSearch').value.toLowerCase(),f=$('playerPositionFilter').value;return players.filter(p=>p.name.toLowerCase().includes(q)&&(!f||p.position===f)).sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base'}))}
+function renderAvailable(){$('available').innerHTML=visibleAvailable().map(p=>`<label class="card" style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" style="width:auto" ${selected.has(p.id)?'checked':''} onchange="togglePlayer(${p.id},this.checked)"><span>${esc(p.name)} <small class="muted">(${esc(p.position)}, ${p.quality})</small></span></label>`).join('');$('selectedCount').textContent=selected.size}
+function togglePlayer(id,on){on?selected.add(id):selected.delete(id);$('selectedCount').textContent=selected.size}
+$('playerSearch').oninput=renderAvailable;$('playerPositionFilter').onchange=renderAvailable;$('selectAll').onclick=()=>{visibleAvailable().forEach(p=>selected.add(p.id));renderAvailable()};$('clearAll').onclick=()=>{selected.clear();renderAvailable()};
+function autoBalance(){let arr=players.filter(p=>selected.has(p.id)).slice().sort((a,b)=>b.quality-a.quality);teams=[[],[]];let sums=[0,0];arr.forEach((p,i)=>{let t=sums[0]<=sums[1]?0:1;teams[t].push(p);sums[t]+=p.quality});renderTeams(sums)}
+$('generate').onclick=()=>{if(selected.size<2){alert('Selecciona al menos dos jugadores.');return}autoBalance()};
+function lineFor(p){if(p.position==='Portero')return 'Portero';if(['Central','Lateral'].includes(p.position))return 'Defensas';if(['Medio','Banda'].includes(p.position))return 'Medios';return 'Delanteros'}
+function renderTeams(){const lineOrder=['Portero','Defensas','Medios','Delanteros'];$('teamsArea').innerHTML=`<div class="card"><h2>${esc($('matchName').value||'Equipos')}</h2><p class="muted">Vista sobre el campo. En móvil puedes tocar un jugador y después otro del equipo contrario para intercambiarlos. En ordenador también puedes arrastrar uno sobre otro.</p><div class="teams">${teams.map((team,i)=>`<div class="team"><h3>Equipo ${i===0?'A':'B'}</h3><div class="pitch" ondragover="event.preventDefault()" ondrop="dropPlayer(event,${i})">${lineOrder.map(line=>{let group=team.filter(p=>lineFor(p)===line).sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base'}));return `<div class="pitch-line"><strong>${line}</strong><div class="pitch-players">${group.length?group.map(p=>`<div class="slot ${chosen?.id===p.id?'selected':''}" draggable="true" ondragstart="dragPlayer(event,${p.id})" ondragover="event.preventDefault()" ondrop="dropOnPlayer(event,${p.id})" onclick="choosePlayer(${p.id})">${esc(p.name)}</div>`).join(''):'<span class="pitch-empty">—</span>'}</div></div>`}).join('')}</div></div>`).join('')}</div><div class="toolbar"><button class="secondary" onclick="autoBalance()">Reequilibrar</button><button class="primary" onclick="saveMatch()">Guardar partido</button></div></div>`}
+function choosePlayer(id){let p=teams.flat().find(x=>x.id===id);if(!p)return;if(!chosen){chosen=p;renderTeams();return}if(chosen.id===id){chosen=null;renderTeams();return}let a=teams.findIndex(t=>t.some(x=>x.id===chosen.id)),b=teams.findIndex(t=>t.some(x=>x.id===id));if(a!==b){let ia=teams[a].findIndex(x=>x.id===chosen.id),ib=teams[b].findIndex(x=>x.id===id);[teams[a][ia],teams[b][ib]]=[teams[b][ib],teams[a][ia]]}chosen=null;renderTeams()}
+function dragPlayer(e,id){e.dataTransfer.setData('text/plain',id)}
+function dropPlayer(e,t){e.preventDefault();let id=Number(e.dataTransfer.getData('text/plain')),from=teams.findIndex(x=>x.some(p=>p.id===id));if(from<0||from===t)return;let p=teams[from].find(x=>x.id===id);teams[from]=teams[from].filter(x=>x.id!==id);teams[t].push(p);chosen=null;renderTeams()}
+function dropOnPlayer(e,targetId){e.preventDefault();e.stopPropagation();let sourceId=Number(e.dataTransfer.getData('text/plain'));if(!sourceId||sourceId===targetId)return;let a=teams.findIndex(x=>x.some(p=>p.id===sourceId)),b=teams.findIndex(x=>x.some(p=>p.id===targetId));if(a<0||b<0||a===b)return;let ia=teams[a].findIndex(p=>p.id===sourceId),ib=teams[b].findIndex(p=>p.id===targetId);[teams[a][ia],teams[b][ib]]=[teams[b][ib],teams[a][ia]];chosen=null;renderTeams()}
+function saveMatch(){let record={name:$('matchName').value||'Partido sin nombre',date:new Date().toLocaleString('es-ES'),teams:teams.map(t=>t.map(p=>p.name))};matchHistory.push(record);localStorage.setItem('afc_history',JSON.stringify(matchHistory));alert('Partido guardado en este dispositivo. La sincronización de partidos se incorporará en la siguiente actualización.');}
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify({players},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='alineaciones-fc-plantilla.json';a.click();URL.revokeObjectURL(a.href)};
+$('import').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text()),arr=Array.isArray(d)?d:d.players;if(!Array.isArray(arr))throw 0;players=arr.map((p,i)=>({...p,id:p.id||Date.now()+i,origin:p.origin||'',instructions:p.instructions||''}));persist();renderAll();alert('Plantilla importada.')}catch{alert('No se pudo leer el archivo JSON.')}e.target.value=''};
+$('reset').onclick=()=>{if(confirm('¿Restaurar los 41 jugadores originales? Se sustituirá la plantilla actual.')){players=initial.map((p,i)=>({id:i+1,name:p[0],position:p[1],quality:p[2],origin:p[3],instructions:''}));persist();renderAll()}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='partido')renderAvailable()});
+function renderAll(){renderRoster();renderAvailable()}renderAll();
+</script></body></html>
